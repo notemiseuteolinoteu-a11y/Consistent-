@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>SISTEM KONSISTENSI - Ebook (Blue Edition)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600;800&family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- RESET & GLOBAL VARIABLES --- */
+        :root {
+            --primary: #0066FF; /* Professional Blue (Ganti Merah ke Biru) */
+            --primary-dark: #0044AA;
+            --primary-light: #E6F0FF; /* Light Blue Background for boxes */
+            --dark: #0f0f0f;
+            --gray: #1A1A1A;
+            --light-gray: #F5F5F5;
+            --white: #FFFFFF;
+            --accent: #00C853; /* Green for success/checklists */
+            --font-title: 'Anton', sans-serif;
+            --font-head: 'Montserrat', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-serif: 'Playfair Display', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+            color: #333;
+            background: #ccc; /* Background for browser view only */
+        }
+
+        /* --- PAGE CONFIGURATION FOR PDF --- */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        .page {
+            width: 210mm;
+            height: 297mm;
+            background: var(--white);
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+            margin-bottom: 0.5cm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            page-break-after: always;
+        }
+
+        /* --- TYPOGRAPHY UTILS --- */
+        h1, h2, h3, h4 { margin: 0; }
+        p { line-height: 1.6; margin-bottom: 1rem; font-size: 11pt; }
+        
+        .text-blue { color: var(--primary); }
+        .text-center { text-align: center; }
+        .text-bold { font-weight: 800; }
+        
+        /* --- LAYOUT COMPONENTS --- */
+        .content-area {
+            padding: 2.5cm;
+            height: 100%;
+            position: relative;
+        }
+
+        .header-strip {
+            position: absolute;
+            top: 1cm;
+            left: 2.5cm;
+            right: 2.5cm;
+            font-family: var(--font-head);
+            font-size: 9pt;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .footer-strip {
+            position: absolute;
+            bottom: 1cm;
+            left: 2.5cm;
+            right: 2.5cm;
+            font-family: var(--font-head);
+            font-size: 9pt;
+            color: #888;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* --- COVER PAGE --- */
+        .cover-page {
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 10px solid var(--primary);
+        }
+
+        .cover-top {
+            font-family: var(--font-head);
+            font-size: 14pt;
+            color: #fff;
+            letter-spacing: 4px;
+            margin-bottom: 2cm;
+            font-weight: 600;
+        }
+
+        .cover-title {
+            font-family: var(--font-title);
+            font-size: 70pt;
+            line-height: 0.9;
+            color: var(--white);
+            text-transform: uppercase;
+            margin-bottom: 0.5cm;
+            text-shadow: 0 10px 30px rgba(0, 102, 255, 0.3); /* Blue Shadow */
+        }
+
+        .cover-subtitle {
+            font-family: var(--font-head);
+            font-weight: 300;
+            font-size: 14pt;
+            border-top: 1px solid #555;
+            border-bottom: 1px solid #555;
+            padding: 20px 0;
+            width: 80%;
+            margin-bottom: 4cm;
+            color: #ddd;
+        }
+
+        .cover-author {
+            font-size: 12pt;
+            color: var(--primary);
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        /* --- TOC --- */
+        .toc-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 1cm;
+        }
+        .toc-section {
+            font-family: var(--font-head);
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 10pt;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .toc-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 10pt;
+            font-weight: 600;
+        }
+        .toc-item span:first-child {
+            background: white;
+            padding-right: 5px;
+            z-index: 2;
+        }
+        .toc-line {
+            flex-grow: 1;
+            border-bottom: 2px dotted #ccc;
+            margin: 0 5px;
+            position: relative;
+            top: -5px;
+            z-index: 1;
+        }
+
+        /* --- CHAPTER HEADER STYLE --- */
+        .chapter-start {
+            margin-top: 1cm;
+            position: relative;
+            margin-bottom: 1.5cm;
+        }
+        .chapter-num {
+            position: absolute;
+            top: -50px;
+            left: -10px;
+            font-family: var(--font-title);
+            font-size: 100pt;
+            color: rgba(0, 102, 255, 0.05); /* Blue tint transparent */
+            z-index: 0;
+            line-height: 1;
+        }
+        .chapter-pre {
+            font-family: var(--font-head);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12pt;
+            position: relative;
+            z-index: 1;
+            text-transform: uppercase;
+        }
+        .chapter-main-title {
+            font-family: var(--font-head);
+            font-weight: 800;
+            font-size: 28pt;
+            line-height: 1.1;
+            margin: 10px 0;
+            position: relative;
+            z-index: 1;
+        }
+        .chapter-sub {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 12pt;
+            color: #666;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- CONTENT BOXES --- */
+        .box-warning {
+            background: var(--primary-light); /* Changed to Light Blue */
+            border: 2px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 10pt;
+        }
+        .box-warning strong { color: var(--primary); text-transform: uppercase; }
+
+        .box-formula {
+            background: var(--dark);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-family: var(--font-head);
+        }
+        .box-formula h4 { color: var(--primary); margin-bottom: 10px; letter-spacing: 1px; }
+
+        .checklist-box {
+            background: #f8f9fa;
+            border-left: 5px solid var(--accent);
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            font-size: 10pt;
+        }
+        .checklist-item i {
+            color: var(--accent);
+            margin-right: 10px;
+            font-size: 12pt;
+            margin-top: 2px;
+        }
+
+        /* --- TABLES --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 10pt;
+        }
+        th {
+            background: var(--primary-dark);
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        /* --- BONUS PAGES (DARK MODE) --- */
+        .page-dark {
+            background: var(--gray);
+            color: #eee;
+        }
+        .page-dark .header-strip { border-bottom-color: #444; color: #666; }
+        .page-dark .footer-strip { color: #666; }
+        .page-dark h2 { color: var(--white); border-bottom: 2px solid var(--primary); display: inline-block; padding-bottom: 5px; margin-bottom: 20px; }
+        .page-dark .box-warning { background: #001133; border-color: var(--primary); color: #fff; } /* Dark Blue bg */
+        .page-dark table th { background: #333; }
+        .page-dark table td { border-color: #444; }
+
+        /* Helpers */
+        .mt-4 { margin-top: 1.5rem; }
+        .drop-cap::first-letter {
+            float: left;
+            font-size: 3.5rem;
+            line-height: 0.8;
+            font-weight: bold;
+            color: var(--primary);
+            padding-right: 10px;
+            font-family: var(--font-title);
+        }
+        .highlight { background: #ffffcc; padding: 0 5px; }
+
+        @media print {
+            body { background: none; }
+            .page { margin: 0; box-shadow: none; page-break-after: always; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page cover-page">
+        <div class="cover-top">
+            <i class="fas fa-layer-group"></i> EDISI PRO 2026
+        </div>
+        <div class="cover-title">
+            SISTEM<br><span style="color: var(--primary);">KONSISTENSI</span>
+        </div>
+        <div class="cover-subtitle">
+            Upload Terus Tanpa Burnout & Mental Drop:<br>
+            <strong>Strategi Bertahan & Menang sebagai Kreator di Era Algoritma</strong>
+        </div>
+        <div class="cover-author">
+            <p style="font-size: 10pt; color: #888; font-weight: normal; margin-bottom: 5px;">DITULIS OLEH:</p>
+            TUAN BAY
+            <p style="font-size: 9pt; color: #666; margin-top: 5px; font-weight: normal;">Praktisi YouTube Shorts Growth</p>
+        </div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Pengantar Penulis</div>
+        <div class="content-area">
+            <h2 style="font-family: var(--font-serif); font-style: italic; margin-bottom: 30px;">Halaman Pengantar Penulis</h2>
+            
+            <p class="drop-cap">Konsistensi bukan tentang kerja tanpa henti. Ia adalah seni membangun sistem yang berkelanjutan dan manusiawi.</p>
+            
+            <p>Buku ini bukan janji jalan pintas menuju kekayaan. Ini adalah peta navigasi praktis agar Anda bisa terus berkarya—tetap produktif, sehat, dan menghasilkan—tanpa mengorbankan kesehatan mental atau hubungan Anda yang paling berharga.</p>
+            
+            <div style="margin-top: 3cm; border-left: 4px solid var(--primary); padding-left: 20px;">
+                <p style="font-family: var(--font-serif); font-size: 14pt; font-style: italic;">"Sistem di buku ini hanyalah peta. Andalah yang harus memulai perjalanan."</p>
+            </div>
+
+            <div style="margin-top: 2cm; text-align: right; font-weight: bold;">
+                — Tuan Bay
+            </div>
+        </div>
+        <div class="footer-strip">ii</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Daftar Isi</div>
+        <div class="content-area">
+            <h1 style="font-family: var(--font-head); font-size: 24pt; border-bottom: 4px solid var(--primary); display: inline-block; padding-bottom: 10px;">DAFTAR ISI</h1>
+
+            <ul class="toc-list">
+                <div class="toc-section">BAGIAN 1: POLA PIKIR KREATOR REALISTIS</div>
+                <li class="toc-item"><span>Bab 1: Burnout: Tanda Sistem Rusak</span><div class="toc-line"></div><span>1</span></li>
+                <li class="toc-item"><span>Bab 2: Lawan Sejati: Pikiran Anda Sendiri</span><div class="toc-line"></div><span>2</span></li>
+
+                <div class="toc-section">BAGIAN 2: SISTEM OPERASIONAL NYATA</div>
+                <li class="toc-item"><span>Bab 3: Batching yang Manusiawi</span><div class="toc-line"></div><span>3</span></li>
+                <li class="toc-item"><span>Bab 4: Jadwal Konten Tidak Membunuh</span><div class="toc-line"></div><span>5</span></li>
+
+                <div class="toc-section">BAGIAN 3: MANAJEMEN ENERGI KREATOR</div>
+                <li class="toc-item"><span>Bab 5: Atur Energi, Bukan Hanya Waktu</span><div class="toc-line"></div><span>6</span></li>
+                <li class="toc-item"><span>Bab 6: Kotak P3K untuk Mental Drop</span><div class="toc-line"></div><span>7</span></li>
+
+                <div class="toc-section">BAGIAN 4: DISIPLIN BERKELANJUTAN</div>
+                <li class="toc-item"><span>Bab 7: Disiplin Tanpa Motivasi</span><div class="toc-line"></div><span>8</span></li>
+                <li class="toc-item"><span>Bab 8: Fokus Stabilitas, Bukan Viral</span><div class="toc-line"></div><span>9</span></li>
+
+                <div class="toc-section">BAGIAN 5: RESET & EVOLUSI</div>
+                <li class="toc-item"><span>Bab 9: Istirahat Strategis</span><div class="toc-line"></div><span>10</span></li>
+                <li class="toc-item"><span>Bab 10: Arsitektur Konsistensi 5 Tahun</span><div class="toc-line"></div><span>11</span></li>
+
+                <div class="toc-section">BONUS EKSKLUSIF & LAMPIRAN</div>
+                <li class="toc-item"><span>Templates & Checklists</span><div class="toc-line"></div><span>12</span></li>
+                <li class="toc-item"><span>Action Plan & Lampiran</span><div class="toc-line"></div><span>14</span></li>
+            </ul>
+        </div>
+        <div class="footer-strip">iii</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 1: Pola Pikir Kreator Realistis</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">01</div>
+                <div class="chapter-pre">BAB SATU</div>
+                <h1 class="chapter-main-title">BURNOUT: TANDA SISTEM RUSAK</h1>
+                <div class="chapter-sub">Mengapa 90% Kreator Gagal Bertahan</div>
+            </div>
+
+            <p class="drop-cap">Burnout adalah gejala, bukan diagnosis. Ia muncul ketika sistem produksi Anda mengabaikan batasan manusiawi.</p>
+
+            <h3 class="text-blue mt-4">AKAR MASALAH UTAMA:</h3>
+            <ol>
+                <li><strong>Tekanan Sosial ke Validasi Pribadi:</strong> Likes & views menjadi tolok ukur harga diri.</li>
+                <li><strong>Ketergantungan pada Ketidakpastian:</strong> Algoritma yang tidak pasti memicu kerja berlebihan.</li>
+                <li><strong>Tidak Ada Audit Kapasitas:</strong> Waktu × Energi × Kualitas = Output Realistis.</li>
+            </ol>
+
+            <div class="box-warning">
+                <strong>⚠️ PERINGATAN KRITIS!</strong><br>
+                Jika hari ini Anda merasa:<br>
+                • Wajib upload setiap hari<br>
+                • Takut melewatkan 1 hari<br>
+                • Energi habis tapi terus dipaksa<br><br>
+                Itu bukan dedikasi. Itu kecanduan yang berujung pada burnout total.
+            </div>
+
+            <h4 class="mt-4">LATIHAN: Audit Kapasitas 7 Hari</h4>
+            <table>
+                <tr>
+                    <th>HARI</th>
+                    <th>JAM KREATIF</th>
+                    <th>OUTPUT</th>
+                    <th>KUALITAS (1-10)</th>
+                </tr>
+                <tr>
+                    <td>Sen</td>
+                    <td>2 jam</td>
+                    <td>1 video</td>
+                    <td>8</td>
+                </tr>
+                <tr>
+                    <td>Sel</td>
+                    <td>3 jam</td>
+                    <td>2 video</td>
+                    <td>6</td>
+                </tr>
+            </table>
+            <p style="font-size: 9pt;"><em>*Lanjutkan tabel ini selama seminggu penuh.</em></p>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 1:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya mengetahui kapasitas produksi realistis per minggu</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menetapkan 1 aturan pembatas (contoh: maksimal 2 jam rekaman/hari)</div>
+            </div>
+        </div>
+        <div class="footer-strip">1</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 1: Pola Pikir Kreator Realistis</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">02</div>
+                <div class="chapter-pre">BAB DUA</div>
+                <h1 class="chapter-main-title">LAWAN SEJATI: PIKIRAN SENDIRI</h1>
+                <div class="chapter-sub">Menghentikan Obsesi pada Validasi Eksternal</div>
+            </div>
+
+            <p>Obsesi pada analitik adalah pencuri waktu dan pembunuh kreativitas nomor satu.</p>
+
+            <div class="box-formula">
+                <h4 class="text-center">FORMULA POLA PIKIR SEHAT</h4>
+                <p class="text-center" style="font-size: 14pt;">(Fokus Proses × Batasan Waktu) ÷ Validasi Eksternal</p>
+                <hr style="border-color: #555;">
+                <p style="font-size: 9pt;">Contoh:<br>
+                (90% fokus kualitas × Cek 2x/hari) ÷ Tidak bergantung likes untuk mood.</p>
+            </div>
+
+            <h3>Sistem Pengecekan Sehat:</h3>
+            <ul>
+                <li><strong>24 JAM PERTAMA:</strong> Cek urgent saja.</li>
+                <li><strong>72 JAM:</strong> Evaluasi awal dengan checklist.</li>
+                <li><strong>MINGGUAN:</strong> Analisis mendalam 30 menit.</li>
+            </ul>
+
+            <h3 class="mt-4">LATIHAN: Digital Detox 24 Jam</h3>
+            <p><strong>TUGAS:</strong></p>
+            <ol>
+                <li>Matikan notifikasi semua platform sosial.</li>
+                <li>Cek analitik hanya 2x (09:00 & 17:00).</li>
+                <li>Catat perasaan: Lebih tenang? Produktivitas naik?</li>
+            </ol>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 2:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Notifikasi platform sudah dinonaktifkan</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menerapkan aturan 24/72 jam untuk cek analitik</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memiliki jadwal detox digital mingguan</div>
+            </div>
+        </div>
+        <div class="footer-strip">2</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 2: Sistem Operasional Nyata</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">03</div>
+                <div class="chapter-pre">BAB TIGA</div>
+                <h1 class="chapter-main-title">BATCHING YANG MANUSIAWI</h1>
+                <div class="chapter-sub">3 Model Sesuai Kondisi Nyata</div>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 150px; background: #f9f9f9; padding: 15px; border-top: 3px solid var(--primary);">
+                    <h4 style="color:var(--primary); margin-bottom:5px;">1. MODEL RINGAN</h4>
+                    <p style="font-size: 9pt; margin-bottom: 5px;"><strong>(Pekerja/Mahasiswa)</strong></p>
+                    <ul style="padding-left: 15px; font-size: 9pt;">
+                        <li>⏰ 2-3 jam/minggu</li>
+                        <li>📅 Sabtu: Rekam, Minggu: Edit</li>
+                        <li>🎯 Target: 2-3 video</li>
+                    </ul>
+                </div>
+                <div style="flex: 1; min-width: 150px; background: #f9f9f9; padding: 15px; border-top: 3px solid var(--dark);">
+                    <h4 style="color:var(--dark); margin-bottom:5px;">2. MODEL FLEKSIBEL</h4>
+                    <p style="font-size: 9pt; margin-bottom: 5px;"><strong>(Part-time Serius)</strong></p>
+                    <ul style="padding-left: 15px; font-size: 9pt;">
+                        <li>⏰ 4-5 jam/minggu</li>
+                        <li>📅 3 sesi @ 90 menit</li>
+                        <li>🎯 Target: 3-4 video</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px; background: var(--primary-light); padding: 15px; border-left: 3px solid var(--primary);">
+                 <h4 style="color:var(--primary); margin-bottom:5px;">3. MODEL DARURAT (Masa Sibuk)</h4>
+                 <p style="font-size: 9pt;">⏰ 60 menit/minggu | Fokus format low-effort | Target: 1-2 video/minggu to maintain momentum.</p>
+            </div>
+
+            <h3 class="mt-4">Template Produksi (30-60-120):</h3>
+            <ul>
+                <li><strong>SENIN (30m):</strong> Riset ide & Outline script.</li>
+                <li><strong>RABU (60m):</strong> Tulis script lengkap & Siapkan alat.</li>
+                <li><strong>SABTU (120m):</strong> Rekam (90m) & Edit Dasar (30m).</li>
+            </ul>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 3:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memilih 1 model batching yang realistis</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menyiapkan preset editing untuk percepat proses</div>
+            </div>
+        </div>
+        <div class="footer-strip">3</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 2: Sistem Operasional Nyata</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">04</div>
+                <div class="chapter-pre">BAB EMPAT</div>
+                <h1 class="chapter-main-title">JADWAL KONTEN TIDAK MEMBUNUH</h1>
+                <div class="chapter-sub">Frekuensi Optimal Berdasarkan Kapasitas</div>
+            </div>
+
+            <h3>Rekomendasi Frekuensi:</h3>
+            <table>
+                <tr>
+                    <th>LEVEL</th>
+                    <th>VIDEO/MINGGU</th>
+                    <th>CATATAN</th>
+                </tr>
+                <tr>
+                    <td>Pemula Sibuk</td>
+                    <td>1-2</td>
+                    <td>Konsisten > Kuantitas</td>
+                </tr>
+                <tr>
+                    <td>Part-time</td>
+                    <td>3</td>
+                    <td>Titik optimal</td>
+                </tr>
+                <tr>
+                    <td>Full-time</td>
+                    <td>5-7</td>
+                    <td>Dengan timer/tim</td>
+                </tr>
+            </table>
+
+            <div class="box-warning">
+                <strong>SISTEM "UPLOAD MINIMUM AMAN"</strong><br>
+                Jumlah minimum untuk menjaga relevansi algoritmik & momentum. <br>
+                <em>Contoh: Shorts 3 video/minggu.</em>
+            </div>
+
+            <h3>Kalender Konten Manusiawi (Visual):</h3>
+            <div class="modern-calendar">
+                <div class="cal-legend">
+                    <div class="cal-legend-item">
+                        <div class="cal-legend-box" style="background: var(--primary);"></div> Upload
+                    </div>
+                    <div class="cal-legend-item">
+                        <div class="cal-legend-box" style="background: #eef2f6; border: 1px dashed #ccc;"></div> Istirahat
+                    </div>
+                </div>
+
+                <div class="cal-row">
+                    <div class="cal-label">MINGGU 1</div>
+                    <div class="cal-visual">
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill rest"></div>
+                        <div class="cal-pill rest"></div>
+                    </div>
+                    <div class="cal-stat text-blue">3 Video</div>
+                </div>
+
+                <div class="cal-row">
+                    <div class="cal-label">MINGGU 2</div>
+                    <div class="cal-visual">
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill rest"></div>
+                        <div class="cal-pill rest"></div>
+                        <div class="cal-pill rest"></div>
+                    </div>
+                    <div class="cal-stat">2 Video</div>
+                </div>
+
+                <div class="cal-row">
+                    <div class="cal-label">MINGGU 3</div>
+                    <div class="cal-visual">
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill rest"></div>
+                    </div>
+                    <div class="cal-stat text-blue">4 Video</div>
+                </div>
+
+                <div class="cal-row">
+                    <div class="cal-label">MINGGU 4</div>
+                    <div class="cal-visual">
+                        <div class="cal-pill active"></div>
+                        <div class="cal-pill rest"></div>
+                        <div class="cal-pill rest"></div>
+                        <div class="cal-pill rest"></div>
+                        <div class="cal-pill rest"></div>
+                    </div>
+                    <div class="cal-stat">1 Video</div>
+                </div>
+
+                <div class="cal-note">*Kotak putus-putus (Buffer) adalah kunci agar tidak burnout.</div>
+            </div>
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 4:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menetapkan "upload minimum aman"</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memasukkan 1-2 hari buffer/bulan</div>
+            </div>
+        </div>
+        <div class="footer-strip">5</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 3: Manajemen Energi</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">05</div>
+                <div class="chapter-pre">BAB LIMA</div>
+                <h1 class="chapter-main-title">ATUR ENERGI, BUKAN WAKTU</h1>
+                <div class="chapter-sub">Bekerja Sesuai Ritme Alamiah</div>
+            </div>
+
+            <div class="box-formula" style="background: white; color: #333; border: 2px solid var(--primary);">
+                <h4 style="text-align:center;">PETA ENERGI HARIAN</h4>
+                <table style="margin: 0; border: none;">
+                    <tr>
+                        <th style="background: var(--primary); color: white;">JAM</th>
+                        <th style="background: var(--primary); color: white;">ENERGI</th>
+                        <th style="background: var(--primary); color: white;">TUGAS</th>
+                    </tr>
+                    <tr>
+                        <td>06-09</td>
+                        <td>🟡 7/10</td>
+                        <td>Planning, Riset</td>
+                    </tr>
+                    <tr>
+                        <td>09-12</td>
+                        <td>🟢 9/10</td>
+                        <td><strong>REKAMAN (Peak)</strong></td>
+                    </tr>
+                    <tr>
+                        <td>12-15</td>
+                        <td>🟠 5/10</td>
+                        <td>Editing ringan</td>
+                    </tr>
+                    <tr>
+                        <td>15-18</td>
+                        <td>🟡 6/10</td>
+                        <td>Scripting</td>
+                    </tr>
+                    <tr>
+                        <td>18-21</td>
+                        <td>🔴 3/10</td>
+                        <td>Admin, engagement</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>Sistem Konten Berdasarkan Energi:</h3>
+            <ul>
+                <li><strong>TINGGI (7-10):</strong> Rekaman, Script Panjang, Brainstorm.</li>
+                <li><strong>SEDANG (4-6):</strong> Edit video, Riset thumbnail, Balas komen.</li>
+                <li><strong>RENDAH (1-3):</strong> Schedule posting, Organisasi file.</li>
+            </ul>
+
+            <p class="text-center text-bold mt-4">
+                PRODUKTIVITAS OPTIMAL =<br>
+                <span class="text-blue">Energi Puncak × Fokus Maksimal × Tools Siap</span>
+            </p>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 5:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya mengidentifikasi jam energi puncak</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menyiapkan daftar tugas low-effort untuk energi rendah</div>
+            </div>
+        </div>
+        <div class="footer-strip">6</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 3: Manajemen Energi</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">06</div>
+                <div class="chapter-pre">BAB ENAM</div>
+                <h1 class="chapter-main-title">KOTAK P3K MENTAL DROP</h1>
+                <div class="chapter-sub">Sistem Darurat Saat Semua Terasa Berat</div>
+            </div>
+
+            <h3>7 Format Cepat (<30 menit produksi):</h3>
+            <ul style="column-count: 2; column-gap: 20px;">
+                <li class="mb-2">1. Reaksi Komentar (20s)</li>
+                <li class="mb-2">2. Micro-Tip (15s)</li>
+                <li class="mb-2">3. BTS Proses (30s)</li>
+                <li class="mb-2">4. Highlight Video Lama</li>
+                <li class="mb-2">5. Rekomendasi Tool</li>
+                <li class="mb-2">6. Q&A Singkat</li>
+                <li class="mb-2">7. Lesson Learned</li>
+            </ul>
+
+            <div class="box-formula">
+                <h4><i class="fas fa-briefcase-medical"></i> EMERGENCY KIT</h4>
+                <p style="margin-bottom: 5px;"><strong>FOLDER "KONTEN DARURAT":</strong></p>
+                <ul style="list-style: none; padding-left: 10px;">
+                    <li>📁 5 Script siap pakai</li>
+                    <li>📁 10 Clip cadangan</li>
+                    <li>📁 3 Template caption</li>
+                    <li>📁 7 Thumbnail standby</li>
+                    <li>📁 Checklist upload cepat</li>
+                </ul>
+            </div>
+
+            <h3>Protokol Upload Saat Burnout:</h3>
+            <ol>
+                <li><strong>PILIH</strong> dari Emergency Kit (max 5 menit).</li>
+                <li><strong>EDIT</strong> minimal (potong awal-akhir saja).</li>
+                <li><strong>UPLOAD</strong> dengan caption template.</li>
+                <li><strong>REST</strong> tanpa rasa bersalah.</li>
+            </ol>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 6:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Emergency Kit berisi minimal 5 konten siap pakai</div>
+            </div>
+        </div>
+        <div class="footer-strip">7</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 4: Disiplin Berkelanjutan</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">07</div>
+                <div class="chapter-pre">BAB TUJUH</div>
+                <h1 class="chapter-main-title">DISIPLIN TANPA MOTIVASI</h1>
+                <div class="chapter-sub">Sistem, Bukan Tekad Semata</div>
+            </div>
+
+            <h3>Aturan 15 Menit:</h3>
+            <p>Saat malas datang, komit hanya 15 menit.</p>
+            <ul>
+                <li>15 menit scripting → biasanya lanjut 45 menit.</li>
+                <li>15 menit editing → momentum terbangun.</li>
+            </ul>
+
+            <div class="box-warning" style="border-color: #333; color: #333; background: #eee;">
+                <strong>🔄 RITUAL PRA-KREATIF (7 Menit):</strong><br>
+                1. Minum air (2 menit)<br>
+                2. Stretching ringan (3 menit)<br>
+                3. Putar musik fokus (1 menit)<br>
+                4. Buka template kerja (1 menit)
+            </div>
+
+            <h3>Reward System:</h3>
+            <p><strong>Setelah 1 Minggu Konsisten:</strong><br>
+            Tonton film favorit, makan enak, atau time-off.</p>
+            
+            <p><strong>Setelah 1 Bulan Konsisten:</strong><br>
+            Weekend getaway, upgrade alat, atau kursus baru.</p>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 7:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menerapkan "Aturan 15 Menit"</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memiliki ritual pra-kreatif</div>
+            </div>
+        </div>
+        <div class="footer-strip">8</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 4: Disiplin Berkelanjutan</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">08</div>
+                <div class="chapter-pre">BAB DELAPAN</div>
+                <h1 class="chapter-main-title">FOKUS STABILITAS</h1>
+                <div class="chapter-sub">Membangun Fondasi yang Kuat</div>
+            </div>
+
+            <div style="display: flex; gap: 20px;">
+                <div style="flex: 1;">
+                    <h4 class="text-blue">KPI PROSES (Kontrol Anda)</h4>
+                    <ul style="font-size: 10pt;">
+                        <li>Jumlah video/minggu</li>
+                        <li>Retensi rata-rata</li>
+                        <li>Waktu produksi</li>
+                        <li>Konsistensi tema</li>
+                    </ul>
+                </div>
+                <div style="flex: 1;">
+                    <h4 style="color: #666;">KPI HASIL (Di luar Kontrol)</h4>
+                    <ul style="font-size: 10pt; color: #666;">
+                        <li>Views</li>
+                        <li>Subs baru</li>
+                        <li>Revenue</li>
+                        <li>Viral status</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="box-formula">
+                <h4 class="text-center">FORMULA STABILITAS</h4>
+                <p class="text-center">(Konsistensi Konten × Kualitas Rata-rata) ÷ Fluktuasi Output</p>
+            </div>
+
+            <p><strong>Channel Sehat vs Beruntung:</strong></p>
+            <ul>
+                <li><strong>Sehat:</strong> Tumbuh 5-10%/bulan, Retensi >50%, Pipeline ide ada.</li>
+                <li><strong>Beruntung:</strong> 1 viral lalu flat, Retensi labil, Tidak ada sistem ide.</li>
+            </ul>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 8:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memiliki KPI Proses yang terukur</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menerima bahwa viral adalah bonus, bukan tujuan</div>
+            </div>
+        </div>
+        <div class="footer-strip">9</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 5: Reset & Evolusi</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">09</div>
+                <div class="chapter-pre">BAB SEMBILAN</div>
+                <h1 class="chapter-main-title">ISTIRAHAT STRATEGIS</h1>
+                <div class="chapter-sub">Berhenti Tanpa Membunuh Channel</div>
+            </div>
+
+            <div class="box-warning">
+                <strong>🔴 JEDA WAJIB JIKA:</strong><br>
+                • Kualitas produksi turun 2 level<br>
+                • Energi < 4/10 selama 2 minggu+<br>
+                • Error editing meningkat 50%<br>
+                • Mood negatif dominan > 3 hari
+            </div>
+
+            <h3>Protokol Pause Aman:</h3>
+            <ol>
+                <li><strong>Komunikasi (H-3):</strong> "Istirahat 7 hari, back [tanggal]".</li>
+                <li><strong>Jembatan Konten:</strong> Post 2-3 konten dari Emergency Kit atau Community Post.</li>
+                <li><strong>Comeback Strong:</strong> Siapkan seri 3 video bertema atau video "Lesson Learned".</li>
+            </ol>
+
+            <p><strong>Durasi Ideal:</strong> Reset ringan (3-4 hari), Reset Medium (7-10 hari), Reset Total (14-21 hari).</p>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 9:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memiliki protokol pause yang jelas</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya menyiapkan konten jembatan</div>
+            </div>
+        </div>
+        <div class="footer-strip">10</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Bagian 5: Reset & Evolusi</div>
+        <div class="content-area">
+            <div class="chapter-start">
+                <div class="chapter-num">10</div>
+                <div class="chapter-pre">BAB SEPULUH</div>
+                <h1 class="chapter-main-title">ARSITEKTUR 5 TAHUN</h1>
+                <div class="chapter-sub">Evolusi Sistem Jangka Panjang</div>
+            </div>
+
+            <h3>Tahapan Evolusi:</h3>
+            <ul>
+                <li class="mb-2"><strong>TAHAP 1: SOLOPRENEUR (0-10k):</strong> Kerja sendiri, Fokus belajar.</li>
+                <li class="mb-2"><strong>TAHAP 2: LEAD CREATOR (10-50k):</strong> Outsourcing editing/thumb. Fokus scale.</li>
+                <li class="mb-2"><strong>TAHAP 3: CREATOR BUSINESS (50k+):</strong> Tim kecil, SOP lengkap, Diversifikasi.</li>
+            </ul>
+
+            <div class="box-formula" style="background: #f0f2f5; color: #333; border-left: 5px solid var(--primary);">
+                <h4 class="text-blue">📋 SOP CEPAT SCRIPTING (3 LANGKAH)</h4>
+                <p><strong>1. RISET IDEA (15m):</strong> Cek trending, analisis kompetitor.<br>
+                <strong>2. TULIS HOOK (20m):</strong> Hook 3 detik, 3 poin utama, CTA.<br>
+                <strong>3. REKAM AUDIO (10m):</strong> Rekam narasi cepat, cek durasi.</p>
+            </div>
+
+            <p class="mt-4"><strong>Delegasi Progresif:</strong> Mulai dari Thumbnail -> Editing Dasar -> Caption -> Moderasi.</p>
+
+            <div class="checklist-box">
+                <strong>CHECKLIST BAB 10:</strong>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memiliki SOP mini untuk 1 proses utama</div>
+                <div class="checklist-item"><i class="fas fa-check-circle"></i> Saya memetakan tugas untuk delegasi</div>
+            </div>
+        </div>
+        <div class="footer-strip">11</div>
+    </div>
+
+    <div class="page page-dark">
+        <div class="header-strip">Bonus Eksklusif</div>
+        <div class="content-area">
+            <h1 style="color: var(--primary);">BONUS TEMPLATES</h1>
+            
+            <h3 class="mt-4">BONUS 1: Template Jadwal Realistis</h3>
+            <div style="background: rgba(255,255,255,0.1); padding: 15px; margin-bottom: 10px; border-radius: 5px;">
+                <strong>📅 PEMULA SIBUK:</strong><br>
+                Senin: Ide & Script (30m)<br>
+                Kamis: Rekam (45m)<br>
+                Sabtu: Edit & Upload (45m)<br>
+                <em>Output: 1-2 video/minggu</em>
+            </div>
+            <div style="background: rgba(255,255,255,0.1); padding: 15px; margin-bottom: 10px; border-radius: 5px;">
+                <strong>📅 PART-TIME SERIUS:</strong><br>
+                Selasa: Batch Script (90m)<br>
+                Kamis: Batch Rekam (120m)<br>
+                Sabtu: Batch Edit (150m)<br>
+                <em>Output: 3 video/minggu</em>
+            </div>
+
+            <h3 class="mt-4">BONUS 2: Checklist Mental (Pra-Upload)</h3>
+            <div class="checklist-item"><i class="far fa-square"></i> Tujuan: Edukasi/Hiburan/Inspirasi?</div>
+            <div class="checklist-item"><i class="far fa-square"></i> Energi Hari Ini (1-10)? (Jika <4 pakai konten darurat)</div>
+            <div class="checklist-item"><i class="far fa-square"></i> Apakah ini versi terbaik hari ini?</div>
+            <div class="checklist-item"><i class="far fa-square"></i> Semua elemen siap (Script/Thumb/Caption)?</div>
+        </div>
+        <div class="footer-strip">12</div>
+    </div>
+
+    <div class="page page-dark">
+        <div class="header-strip">Bonus Eksklusif</div>
+        <div class="content-area">
+            <h3 style="color: var(--primary);">BONUS 3: 7 Template Konten Darurat</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div style="background: #222; padding: 10px; border-radius: 5px;">
+                    <strong>1. REAKSI KOMENTAR</strong><br>
+                    "Kalian nanya [A]? Ini jawabannya..."
+                </div>
+                <div style="background: #222; padding: 10px; border-radius: 5px;">
+                    <strong>2. MICRO-TIP</strong><br>
+                    "Tips cepat: [tips] → Hasilnya [hasil]"
+                </div>
+                <div style="background: #222; padding: 10px; border-radius: 5px;">
+                    <strong>3. BTS PROSES</strong><br>
+                    "Beginilah cara saya [proses]..."
+                </div>
+                <div style="background: #222; padding: 10px; border-radius: 5px;">
+                    <strong>4. HIGHLIGHT LAMA</strong><br>
+                    "Dari video [judul], ini poin terpenting..."
+                </div>
+                <div style="background: #222; padding: 10px; border-radius: 5px;">
+                    <strong>5. REKOMENDASI TOOL</strong><br>
+                    "[Tool] menghemat [waktu] untuk [tugas]"
+                </div>
+                <div style="background: #222; padding: 10px; border-radius: 5px;">
+                    <strong>6. Q&A SINGKAT</strong><br>
+                    "Q: [tanya] | A: [jawab]"
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; border-top: 1px solid #444; padding-top: 20px;">
+                 <h2 style="color:white;">ACTION PLAN 7 HARI</h2>
+                 <ul style="color: #ccc;">
+                     <li>HARI 1: Pilih 1 model batching (Bab 3)</li>
+                     <li>HARI 2: Buat 3 konten darurat (Bonus 3)</li>
+                     <li>HARI 3: Terapkan Aturan 15 Menit</li>
+                     <li>HARI 4: Audit kapasitas 7 hari</li>
+                     <li>HARI 5: Setup Emergency Kit</li>
+                     <li>HARI 6: Terapkan 1 SOP mini</li>
+                     <li>HARI 7: Review & adjust</li>
+                 </ul>
+            </div>
+        </div>
+        <div class="footer-strip">13</div>
+    </div>
+
+    <div class="page">
+        <div class="header-strip">Lampiran</div>
+        <div class="content-area">
+            <h1 class="chapter-main-title">CATATAN PRIBADI</h1>
+            
+            <div style="border: 2px dashed #ccc; padding: 20px; height: 400px; margin-top: 20px;">
+                <h4 style="margin-bottom: 20px;">MINGGU KE-___ : [TANGGAL]</h4>
+                <p>• Konten dibuat: ____ / ____ video</p>
+                <p>• Energi rata-rata: ____ / 10</p>
+                <p style="margin-top: 20px;">• Pembelajaran terbesar:</p>
+                <div style="border-bottom: 1px solid #ddd; height: 30px; margin-bottom: 10px;"></div>
+                <div style="border-bottom: 1px solid #ddd; height: 30px; margin-bottom: 10px;"></div>
+                
+                <p style="margin-top: 20px;">• Aksi perbaikan minggu depan:</p>
+                <div style="border-bottom: 1px solid #ddd; height: 30px; margin-bottom: 10px;"></div>
+                <div style="border-bottom: 1px solid #ddd; height: 30px; margin-bottom: 10px;"></div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <h4>RESOURCE TOOLS:</h4>
+                <ul>
+                    <li><strong>Time-blocking:</strong> SkedPal, Sunsama</li>
+                    <li><strong>Editing Cepat:</strong> CapCut, Descript</li>
+                    <li><strong>Template:</strong> Notion, ClickUp</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-strip">14</div>
+    </div>
+
+    <div class="page">
+        <div class="content-area" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <h1 style="font-family: var(--font-title); font-size: 3rem; margin-bottom: 20px;">KATA PENUTUP</h1>
+            
+            <p style="font-size: 13pt; width: 80%;">
+                Konsistensi bukan hadiah dari algoritma. Ia adalah kontrak jangka panjang—sebuah janji yang Anda tepati kepada audiens dan, yang paling penting, kepada diri Anda sendiri.
+            </p>
+            <p style="font-size: 13pt; width: 80%;">
+                Mulai dengan langkah kecil. Catat progresnya. Iterasi sistemnya. Bertahan lebih lama dari yang lain.
+            </p>
+
+            <h3 style="margin-top: 1cm; font-family: var(--font-head); color: var(--primary);">ITULAH KEMENANGAN SEBENARNYA.</h3>
+
+            <div style="margin-top: 3cm;">
+                <h2 style="font-family: var(--font-head);">TUAN BAY</h2>
+                <p style="font-size: 10pt; color: #888;">© 2026 Tuan Bay — Hak Cipta Dilindungi Undang-Undang</p>
+                <p style="font-size: 9pt;">contact@tuanbay</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
